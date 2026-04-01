@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Materials Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+  --ink: #101113;
+  --muted: #6b7280;
+  --panel: #ffffff;
+  --bg: radial-gradient(1200px 600px at 10% -10%, #fef3c7 0%, #f3f4f6 40%, #eef2ff 100%);
+  --accent: #c2410c;
+  --accent-2: #1d4ed8;
+  --line: #e5e7eb;
+  --green: #15803d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100vh;
+}
+header {
+  padding: 28px 36px;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  background: rgba(255,255,255,0.75);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.hdr-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.brand h1 {
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  margin: 0;
+}
+.brand span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.date-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: var(--accent-2);
+}
+.container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 28px 36px 60px;
+}
+.grid {
+  display: grid;
+  gap: 18px;
+}
+.grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.metric { font-size: 28px; font-weight: 700; }
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 24px;
+  flex-wrap: wrap;
+}
+.tab {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.tab:hover { border-color: #9ca3af; }
+.tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.table th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.table tbody tr:hover { background: #f9fafb; }
+.badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: var(--accent);
+}
+.mini-bar {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.mini-bar span { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.subhead h2 { margin: 0; font-size: 18px; }
+.csv-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: var(--green);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.csv-btn:hover { background: #dcfce7; }
+.metal-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.metal-bar-row:hover { background: #f9fafb; }
+.metal-bar-label { width: 90px; font-size: 13px; font-weight: 600; }
+.metal-bar-track { flex: 1; height: 18px; background: #f3f4f6; border-radius: 4px; overflow: hidden; position: relative; }
+.metal-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.4s; }
+.metal-bar-val { width: 90px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.metal-chip {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  margin: 0 4px 4px 0;
+}
+.metal-chip:hover { border-color: #9ca3af; }
+.metal-chip.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
+.glance-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.glance-table th { text-align: left; padding: 6px 10px; border-bottom: 2px solid var(--line); color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+.glance-table td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+footer {
+  text-align: center;
+  padding: 18px 36px 36px;
+  font-size: 11px;
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  header, .container { padding: 20px; }
+  .metal-bar-label { width: 70px; }
+  .metal-bar-val { width: 70px; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+/* ========== MOCK DATA ========== */
+const SUMMARY = [
+  // --- COBALT ---
+  {"metal":"cobalt","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":1280000,"shipment_count":214,"bol_count":187},
+  {"metal":"cobalt","section":"top_importers","rank":1,"company":"Telex Metals Inc","country":"United States","hs_code":"","description":"","total_kg":412000,"shipment_count":48,"bol_count":""},
+  {"metal":"cobalt","section":"top_importers","rank":2,"company":"Freeport Cobalt Oy","country":"Finland","hs_code":"","description":"","total_kg":298000,"shipment_count":31,"bol_count":""},
+  {"metal":"cobalt","section":"top_importers","rank":3,"company":"Umicore NV","country":"Belgium","hs_code":"","description":"","total_kg":185000,"shipment_count":22,"bol_count":""},
+  {"metal":"cobalt","section":"top_importers","rank":4,"company":"American Elements","country":"United States","hs_code":"","description":"","total_kg":142000,"shipment_count":19,"bol_count":""},
+  {"metal":"cobalt","section":"top_importers","rank":5,"company":"Huayou Cobalt Co","country":"China","hs_code":"","description":"","total_kg":118000,"shipment_count":16,"bol_count":""},
+  {"metal":"cobalt","section":"top_exporters","rank":1,"company":"Katanga Mining Ltd","country":"Congo (DRC)","hs_code":"","description":"","total_kg":520000,"shipment_count":62,"bol_count":""},
+  {"metal":"cobalt","section":"top_exporters","rank":2,"company":"Glencore Plc","country":"Switzerland","hs_code":"","description":"","total_kg":310000,"shipment_count":41,"bol_count":""},
+  {"metal":"cobalt","section":"top_exporters","rank":3,"company":"ERG Africa","country":"Congo (DRC)","hs_code":"","description":"","total_kg":198000,"shipment_count":29,"bol_count":""},
+  {"metal":"cobalt","section":"top_exporters","rank":4,"company":"Jinchuan Group","country":"China","hs_code":"","description":"","total_kg":145000,"shipment_count":21,"bol_count":""},
+  {"metal":"cobalt","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810520","description":"Cobalt mattes and other intermediate products; cobalt powders","total_kg":680000,"shipment_count":"","bol_count":""},
+  {"metal":"cobalt","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810590","description":"Cobalt, wrought; articles of cobalt, n.e.s.","total_kg":340000,"shipment_count":"","bol_count":""},
+  {"metal":"cobalt","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810510","description":"Cobalt ores and concentrates","total_kg":260000,"shipment_count":"","bol_count":""},
+
+  // --- NIOBIUM ---
+  {"metal":"niobium","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":960000,"shipment_count":137,"bol_count":121},
+  {"metal":"niobium","section":"top_importers","rank":1,"company":"Advanced Alloys Inc","country":"United States","hs_code":"","description":"","total_kg":310000,"shipment_count":38,"bol_count":""},
+  {"metal":"niobium","section":"top_importers","rank":2,"company":"Treibacher Industrie AG","country":"Austria","hs_code":"","description":"","total_kg":218000,"shipment_count":27,"bol_count":""},
+  {"metal":"niobium","section":"top_importers","rank":3,"company":"Reference Metals Co","country":"United States","hs_code":"","description":"","total_kg":162000,"shipment_count":18,"bol_count":""},
+  {"metal":"niobium","section":"top_importers","rank":4,"company":"H.C. Starck","country":"Germany","hs_code":"","description":"","total_kg":145000,"shipment_count":14,"bol_count":""},
+  {"metal":"niobium","section":"top_exporters","rank":1,"company":"CBMM","country":"Brazil","hs_code":"","description":"","total_kg":620000,"shipment_count":71,"bol_count":""},
+  {"metal":"niobium","section":"top_exporters","rank":2,"company":"Anglo American Niobium","country":"Brazil","hs_code":"","description":"","total_kg":210000,"shipment_count":33,"bol_count":""},
+  {"metal":"niobium","section":"top_exporters","rank":3,"company":"Ningxia Orient Tantalum","country":"China","hs_code":"","description":"","total_kg":98000,"shipment_count":17,"bol_count":""},
+  {"metal":"niobium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"81129260","description":"Niobium, unwrought; powders","total_kg":620000,"shipment_count":"","bol_count":""},
+  {"metal":"niobium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"72029300","description":"Ferroniobium","total_kg":280000,"shipment_count":"","bol_count":""},
+  {"metal":"niobium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"81129940","description":"Niobium articles n.e.s.","total_kg":60000,"shipment_count":"","bol_count":""},
+
+  // --- MOLYBDENUM ---
+  {"metal":"molybdenum","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":4020000,"shipment_count":542,"bol_count":489},
+  {"metal":"molybdenum","section":"top_importers","rank":1,"company":"Keywell Metals LLC","country":"United States","hs_code":"","description":"","total_kg":820000,"shipment_count":105,"bol_count":""},
+  {"metal":"molybdenum","section":"top_importers","rank":2,"company":"Plansee SE","country":"Austria","hs_code":"","description":"","total_kg":612000,"shipment_count":82,"bol_count":""},
+  {"metal":"molybdenum","section":"top_importers","rank":3,"company":"Climax Molybdenum","country":"United States","hs_code":"","description":"","total_kg":490000,"shipment_count":64,"bol_count":""},
+  {"metal":"molybdenum","section":"top_importers","rank":4,"company":"IMOA Member Mills","country":"Japan","hs_code":"","description":"","total_kg":380000,"shipment_count":51,"bol_count":""},
+  {"metal":"molybdenum","section":"top_importers","rank":5,"company":"China Molybdenum Co","country":"China","hs_code":"","description":"","total_kg":310000,"shipment_count":42,"bol_count":""},
+  {"metal":"molybdenum","section":"top_exporters","rank":1,"company":"Codelco","country":"Chile","hs_code":"","description":"","total_kg":1100000,"shipment_count":148,"bol_count":""},
+  {"metal":"molybdenum","section":"top_exporters","rank":2,"company":"Freeport-McMoRan","country":"United States","hs_code":"","description":"","total_kg":820000,"shipment_count":112,"bol_count":""},
+  {"metal":"molybdenum","section":"top_exporters","rank":3,"company":"Southern Copper Corp","country":"Peru","hs_code":"","description":"","total_kg":590000,"shipment_count":78,"bol_count":""},
+  {"metal":"molybdenum","section":"top_exporters","rank":4,"company":"Rio Tinto Kennecott","country":"United States","hs_code":"","description":"","total_kg":410000,"shipment_count":55,"bol_count":""},
+  {"metal":"molybdenum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810294","description":"Molybdenum bars and rods, other than those obtained by sintering","total_kg":1420000,"shipment_count":"","bol_count":""},
+  {"metal":"molybdenum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810297","description":"Molybdenum, waste and scrap","total_kg":920000,"shipment_count":"","bol_count":""},
+  {"metal":"molybdenum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810291","description":"Molybdenum powder","total_kg":810000,"shipment_count":"","bol_count":""},
+  {"metal":"molybdenum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"261310","description":"Molybdenum ores, roasted","total_kg":530000,"shipment_count":"","bol_count":""},
+  {"metal":"molybdenum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810292","description":"Molybdenum bars obtained by sintering","total_kg":340000,"shipment_count":"","bol_count":""},
+
+  // --- HAFNIUM ---
+  {"metal":"hafnium","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":220000,"shipment_count":33,"bol_count":29},
+  {"metal":"hafnium","section":"top_importers","rank":1,"company":"Materion Corp","country":"United States","hs_code":"","description":"","total_kg":82000,"shipment_count":11,"bol_count":""},
+  {"metal":"hafnium","section":"top_importers","rank":2,"company":"ATI Specialty Alloys","country":"United States","hs_code":"","description":"","total_kg":56000,"shipment_count":8,"bol_count":""},
+  {"metal":"hafnium","section":"top_importers","rank":3,"company":"Westinghouse Electric","country":"United States","hs_code":"","description":"","total_kg":41000,"shipment_count":6,"bol_count":""},
+  {"metal":"hafnium","section":"top_exporters","rank":1,"company":"Versum Materials Shanghai","country":"China","hs_code":"","description":"","total_kg":95000,"shipment_count":14,"bol_count":""},
+  {"metal":"hafnium","section":"top_exporters","rank":2,"company":"CEZUS (Framatome)","country":"France","hs_code":"","description":"","total_kg":72000,"shipment_count":10,"bol_count":""},
+  {"metal":"hafnium","section":"top_exporters","rank":3,"company":"Alkane Resources","country":"Australia","hs_code":"","description":"","total_kg":38000,"shipment_count":5,"bol_count":""},
+  {"metal":"hafnium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"81129210","description":"Hafnium, unwrought; powders","total_kg":148000,"shipment_count":"","bol_count":""},
+  {"metal":"hafnium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"81129930","description":"Hafnium articles n.e.s.","total_kg":72000,"shipment_count":"","bol_count":""},
+
+  // --- RHENIUM ---
+  {"metal":"rhenium","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":180000,"shipment_count":21,"bol_count":19},
+  {"metal":"rhenium","section":"top_importers","rank":1,"company":"Pratt & Whitney","country":"United States","hs_code":"","description":"","total_kg":62000,"shipment_count":7,"bol_count":""},
+  {"metal":"rhenium","section":"top_importers","rank":2,"company":"GE Aviation","country":"United States","hs_code":"","description":"","total_kg":48000,"shipment_count":5,"bol_count":""},
+  {"metal":"rhenium","section":"top_importers","rank":3,"company":"Rolls-Royce plc","country":"United Kingdom","hs_code":"","description":"","total_kg":35000,"shipment_count":4,"bol_count":""},
+  {"metal":"rhenium","section":"top_exporters","rank":1,"company":"KGHM Polska Miedz","country":"Poland","hs_code":"","description":"","total_kg":78000,"shipment_count":9,"bol_count":""},
+  {"metal":"rhenium","section":"top_exporters","rank":2,"company":"Molymet","country":"Chile","hs_code":"","description":"","total_kg":52000,"shipment_count":6,"bol_count":""},
+  {"metal":"rhenium","section":"top_exporters","rank":3,"company":"Heraeus","country":"Germany","hs_code":"","description":"","total_kg":31000,"shipment_count":4,"bol_count":""},
+  {"metal":"rhenium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"81129950","description":"Rhenium articles n.e.s.","total_kg":98000,"shipment_count":"","bol_count":""},
+  {"metal":"rhenium","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"81129210","description":"Rhenium, unwrought; powders","total_kg":82000,"shipment_count":"","bol_count":""},
+
+  // --- TANTALUM ---
+  {"metal":"tantalum","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":1440000,"shipment_count":310,"bol_count":278},
+  {"metal":"tantalum","section":"top_importers","rank":1,"company":"KEMET de Mexico","country":"Mexico","hs_code":"","description":"","total_kg":420000,"shipment_count":62,"bol_count":""},
+  {"metal":"tantalum","section":"top_importers","rank":2,"company":"AVX Corp","country":"United States","hs_code":"","description":"","total_kg":285000,"shipment_count":44,"bol_count":""},
+  {"metal":"tantalum","section":"top_importers","rank":3,"company":"Vishay Intertechnology","country":"United States","hs_code":"","description":"","total_kg":198000,"shipment_count":32,"bol_count":""},
+  {"metal":"tantalum","section":"top_importers","rank":4,"company":"NEC Tokin","country":"Japan","hs_code":"","description":"","total_kg":162000,"shipment_count":28,"bol_count":""},
+  {"metal":"tantalum","section":"top_importers","rank":5,"company":"H.C. Starck Tantalum","country":"Germany","hs_code":"","description":"","total_kg":138000,"shipment_count":22,"bol_count":""},
+  {"metal":"tantalum","section":"top_exporters","rank":1,"company":"Taniobis GmbH","country":"Germany","hs_code":"","description":"","total_kg":480000,"shipment_count":68,"bol_count":""},
+  {"metal":"tantalum","section":"top_exporters","rank":2,"company":"Global Advanced Metals","country":"Australia","hs_code":"","description":"","total_kg":320000,"shipment_count":52,"bol_count":""},
+  {"metal":"tantalum","section":"top_exporters","rank":3,"company":"Ningxia Orient Tantalum","country":"China","hs_code":"","description":"","total_kg":280000,"shipment_count":41,"bol_count":""},
+  {"metal":"tantalum","section":"top_exporters","rank":4,"company":"AMG Advanced Metallurgical","country":"Netherlands","hs_code":"","description":"","total_kg":195000,"shipment_count":33,"bol_count":""},
+  {"metal":"tantalum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810320","description":"Tantalum powders","total_kg":720000,"shipment_count":"","bol_count":""},
+  {"metal":"tantalum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810390","description":"Tantalum, wrought articles n.e.s.","total_kg":380000,"shipment_count":"","bol_count":""},
+  {"metal":"tantalum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"261590","description":"Tantalum ores and concentrates","total_kg":220000,"shipment_count":"","bol_count":""},
+  {"metal":"tantalum","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810310","description":"Tantalum, unwrought; waste and scrap","total_kg":120000,"shipment_count":"","bol_count":""},
+
+  // --- TUNGSTEN ---
+  {"metal":"tungsten","section":"summary","rank":"","company":"","country":"","hs_code":"","description":"","total_kg":2620000,"shipment_count":384,"bol_count":341},
+  {"metal":"tungsten","section":"top_importers","rank":1,"company":"D Block Metals LLC","country":"United States","hs_code":"","description":"","total_kg":510000,"shipment_count":72,"bol_count":""},
+  {"metal":"tungsten","section":"top_importers","rank":2,"company":"Kennametal Inc","country":"United States","hs_code":"","description":"","total_kg":395000,"shipment_count":56,"bol_count":""},
+  {"metal":"tungsten","section":"top_importers","rank":3,"company":"Sandvik AB","country":"Sweden","hs_code":"","description":"","total_kg":312000,"shipment_count":44,"bol_count":""},
+  {"metal":"tungsten","section":"top_importers","rank":4,"company":"Plansee Group","country":"Austria","hs_code":"","description":"","total_kg":268000,"shipment_count":38,"bol_count":""},
+  {"metal":"tungsten","section":"top_importers","rank":5,"company":"Mitsubishi Materials","country":"Japan","hs_code":"","description":"","total_kg":195000,"shipment_count":29,"bol_count":""},
+  {"metal":"tungsten","section":"top_exporters","rank":1,"company":"Xiamen Tungsten Co","country":"China","hs_code":"","description":"","total_kg":890000,"shipment_count":128,"bol_count":""},
+  {"metal":"tungsten","section":"top_exporters","rank":2,"company":"China Tungsten & Hightech","country":"China","hs_code":"","description":"","total_kg":620000,"shipment_count":89,"bol_count":""},
+  {"metal":"tungsten","section":"top_exporters","rank":3,"company":"Wolfram Bergbau","country":"Austria","hs_code":"","description":"","total_kg":410000,"shipment_count":58,"bol_count":""},
+  {"metal":"tungsten","section":"top_exporters","rank":4,"company":"Masan High-Tech Materials","country":"Vietnam","hs_code":"","description":"","total_kg":320000,"shipment_count":44,"bol_count":""},
+  {"metal":"tungsten","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810194","description":"Tungsten bars and rods, other than those obtained by sintering","total_kg":980000,"shipment_count":"","bol_count":""},
+  {"metal":"tungsten","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810191","description":"Tungsten powders","total_kg":720000,"shipment_count":"","bol_count":""},
+  {"metal":"tungsten","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810199","description":"Tungsten, other articles n.e.s.","total_kg":480000,"shipment_count":"","bol_count":""},
+  {"metal":"tungsten","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"261100","description":"Tungsten ores and concentrates","total_kg":310000,"shipment_count":"","bol_count":""},
+  {"metal":"tungsten","section":"volume_by_product","rank":"","company":"","country":"","hs_code":"810197","description":"Tungsten, waste and scrap","total_kg":130000,"shipment_count":"","bol_count":""},
+];
+
+const META = {
+  "fromDate": "20250101",
+  "toDate": "20250331",
+  "generated": "2025-04-02 09:15"
+};
+
+/* ---- helpers ---- */
+function fmtHS(raw) {
+  const d = String(raw || '').replace(/\D/g, '');
+  if (d.length <= 4) return d;
+  return d.slice(0, 4) + '.' + d.slice(4);
+}
+function fmtKg(v) { return Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+function fmtTonnes(v) { return (Number(v || 0) / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }); }
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = iso.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+  try { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  catch { return iso; }
+}
+function dateRangeLabel() {
+  const f = META.fromDate, t = META.toDate;
+  if (!f) return 'Quarterly trade pulse';
+  return fmtDate(f) + ' \u2013 ' + fmtDate(t);
+}
+
+/* ---- data wrangling ---- */
+const grouped = SUMMARY.reduce((acc, r) => {
+  acc[r.metal] = acc[r.metal] || [];
+  acc[r.metal].push(r);
+  return acc;
+}, {});
+
+function sumField(metal, section, field) {
+  return (grouped[metal] || []).filter(r => r.section === section && r[field]).reduce((s, r) => s + Number(r[field] || 0), 0);
+}
+
+function rollupSection(section) {
+  const byKey = {};
+  for (const r of SUMMARY.filter(x => x.section === section)) {
+    const key = r.company + '||' + r.country;
+    if (!byKey[key]) {
+      byKey[key] = { company: r.company, country: r.country, total_kg: 0, records: 0, metals: new Set() };
+    }
+    byKey[key].total_kg += Number(r.total_kg || 0);
+    byKey[key].records += Number(r.shipment_count || 0);
+    byKey[key].metals.add(r.metal);
+  }
+  return Object.values(byKey).map(r => ({
+    company: r.company,
+    country: r.country,
+    total_kg: r.total_kg,
+    records: r.records,
+    metals: Array.from(r.metals).sort().join(', '),
+  }));
+}
+
+/* ---- CSV download helper ---- */
+function downloadCSV(filename, headers, rows) {
+  const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+  const lines = [headers.map(esc).join(',')];
+  rows.forEach(r => lines.push(headers.map(h => esc(r[h] !== undefined ? r[h] : '')).join(',')));
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+/* ---- components ---- */
+function StatCard({ label, value, note }) {
+  return (
+    <div className="card">
+      <h3>{label}</h3>
+      <div className="metric">{value}</div>
+      <div style={{ color: 'var(--muted)', fontSize: 12 }}>{note}</div>
+    </div>
+  );
+}
+
+function MetalBreakdown({ metals, onSelect }) {
+  const volByMetal = metals.map(m => {
+    const s = (grouped[m] || []).find(r => r.section === 'summary') || {};
+    return { metal: m, kg: Number(s.total_kg || 0) };
+  }).sort((a, b) => b.kg - a.kg);
+  const maxKg = Math.max(...volByMetal.map(v => v.kg), 1);
+
+  return (
+    <div className="card">
+      <div className="subhead">
+        <h3 style={{ margin: 0 }}>VOLUME BY METAL</h3>
+        <small style={{ color: 'var(--muted)', fontSize: 11 }}>Click a bar to drill down</small>
+      </div>
+      {volByMetal.map(v => (
+        <div key={v.metal} className="metal-bar-row" onClick={() => onSelect(v.metal)}>
+          <div className="metal-bar-label">{v.metal}</div>
+          <div className="metal-bar-track">
+            <div className="metal-bar-fill" style={{ width: (v.kg / maxKg * 100) + '%' }}></div>
+          </div>
+          <div className="metal-bar-val">{fmtTonnes(v.kg)} t</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function QuickGlance({ metals }) {
+  const rows = metals.map(m => {
+    const s = (grouped[m] || []).find(r => r.section === 'summary') || {};
+    const imp = (grouped[m] || []).filter(r => r.section === 'top_importers').sort((a,b) => (b.total_kg||0) - (a.total_kg||0));
+    const exp = (grouped[m] || []).filter(r => r.section === 'top_exporters').sort((a,b) => (b.total_kg||0) - (a.total_kg||0));
+    return {
+      metal: m,
+      volume: fmtTonnes(s.total_kg) + ' t',
+      records: Number(s.shipment_count || 0).toLocaleString(),
+      topBuyer: imp[0] ? imp[0].company : '\u2014',
+      topSeller: exp[0] ? exp[0].company : '\u2014',
+    };
+  });
+  return (
+    <div className="card">
+      <h3>QUICK GLANCE &mdash; KEY PLAYERS</h3>
+      <table className="glance-table">
+        <thead><tr><th>Metal</th><th>Volume</th><th>Records</th><th>Top Buyer</th><th>Top Seller</th></tr></thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.metal}>
+              <td style={{ fontWeight: 600 }}>{r.metal}</td>
+              <td>{r.volume}</td>
+              <td>{r.records}</td>
+              <td>{r.topBuyer}</td>
+              <td>{r.topSeller}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MetalCard({ metal, selected, onClick }) {
+  const s = (grouped[metal] || []).find(r => r.section === 'summary') || {};
+  return (
+    <div className="card" onClick={onClick}
+      style={{ cursor: 'pointer', border: selected ? '2px solid var(--accent)' : '1px solid var(--line)' }}>
+      <div className="subhead">
+        <h2 style={{ fontSize: 16 }}>{metal.toUpperCase()}</h2>
+        <span className="badge">{Number(s.shipment_count || 0).toLocaleString()} records</span>
+      </div>
+      <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 4 }}>B/L count: {s.bol_count || '\u2014'}</div>
+      <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>Total volume</div>
+      <div className="metric" style={{ fontSize: 22 }}>{fmtTonnes(s.total_kg)} t</div>
+      <div style={{ fontSize: 11, color: 'var(--muted)' }}>({fmtKg(s.total_kg)} kg)</div>
+    </div>
+  );
+}
+
+function DataTable({ title, rows, countryLabel, onDownload }) {
+  const sorted = [...rows].sort((a, b) => (b.total_kg || 0) - (a.total_kg || 0)).slice(0, 20);
+  const max = Math.max(...sorted.map(r => Number(r.total_kg || 0)), 1);
+  return (
+    <div className="card">
+      <div className="subhead">
+        <h3 style={{ margin: 0 }}>{title}</h3>
+        {onDownload && <button className="csv-btn" onClick={onDownload}>&#x2B73; CSV</button>}
+      </div>
+      <table className="table">
+        <thead>
+          <tr>
+            <th style={{ width: 36 }}>#</th>
+            <th>Company</th>
+            <th>{countryLabel || 'Country'}</th>
+            <th>Records</th>
+            <th>Volume (kg)</th>
+            <th style={{ width: 100 }}>Share</th>
+            {rows[0] && rows[0].metals ? <th>Metals</th> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((r, idx) => (
+            <tr key={idx}>
+              <td style={{ color: 'var(--muted)' }}>{idx + 1}</td>
+              <td style={{ fontWeight: 500 }}>{r.company}</td>
+              <td>{r.country}</td>
+              <td>{Number(r.records || r.shipment_count || 0).toLocaleString()}</td>
+              <td style={{ fontFamily: "'IBM Plex Mono', monospace" }}>{fmtKg(r.total_kg)}</td>
+              <td><div className="mini-bar"><span style={{ width: (Number(r.total_kg||0)/max*100)+'%' }}></span></div></td>
+              {r.metals !== undefined ? <td style={{ color: 'var(--muted)', fontSize: 11 }}>{r.metals}</td> : null}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ProductTable({ title, rows, onDownload }) {
+  const sorted = [...rows].sort((a, b) => (b.total_kg || 0) - (a.total_kg || 0));
+  const max = Math.max(...sorted.map(r => Number(r.total_kg || 0)), 1);
+  return (
+    <div className="card">
+      <div className="subhead">
+        <h3 style={{ margin: 0 }}>{title || 'VOLUME BY PRODUCT'}</h3>
+        {onDownload && <button className="csv-btn" onClick={onDownload}>&#x2B73; CSV</button>}
+      </div>
+      <table className="table">
+        <thead>
+          <tr><th>HS Code</th><th>Description</th><th>Volume (kg)</th><th style={{ width: 100 }}>Share</th></tr>
+        </thead>
+        <tbody>
+          {sorted.map((r, idx) => (
+            <tr key={idx}>
+              <td style={{ fontFamily: "'IBM Plex Mono', monospace" }}>{fmtHS(r.hs_code)}</td>
+              <td>{r.description}</td>
+              <td style={{ fontFamily: "'IBM Plex Mono', monospace" }}>{fmtKg(r.total_kg)}</td>
+              <td><div className="mini-bar"><span style={{ width: (Number(r.total_kg||0)/max*100)+'%' }}></span></div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function App() {
+  const [active, setActive] = React.useState('overview');
+  const metals = Object.keys(grouped).sort();
+  const [activeMetal, setActiveMetal] = React.useState(metals[0] || '');
+
+  const totalVolume = metals.reduce((s, m) => s + sumField(m, 'summary', 'total_kg'), 0);
+  const totalRecords = metals.reduce((s, m) => s + sumField(m, 'summary', 'shipment_count'), 0);
+
+  const topImporters = rollupSection('top_importers').sort((a,b) => (b.total_kg||0) - (a.total_kg||0)).slice(0, 15);
+  const topExporters = rollupSection('top_exporters').sort((a,b) => (b.total_kg||0) - (a.total_kg||0)).slice(0, 15);
+
+  const metalImporters = (grouped[activeMetal] || []).filter(r => r.section === 'top_importers');
+  const metalExporters = (grouped[activeMetal] || []).filter(r => r.section === 'top_exporters');
+  const metalProducts = (grouped[activeMetal] || []).filter(r => r.section === 'volume_by_product');
+
+  function goMetal(m) { setActiveMetal(m); setActive('metals'); }
+
+  return (
+    <div>
+      <header>
+        <div className="hdr-row">
+          <div className="brand">
+            <h1>MATERIALS INTELLIGENCE</h1>
+            <span>{dateRangeLabel()}</span>
+          </div>
+          {META.generated && <div className="date-pill">Generated {META.generated}</div>}
+        </div>
+      </header>
+
+      <div className="container">
+        {/* -- KPI cards -- */}
+        <div className="grid cols-4">
+          <StatCard label="Total Volume" value={fmtTonnes(totalVolume) + ' t'} note={fmtKg(totalVolume) + ' kg across all metals'} />
+          <StatCard label="Records" value={totalRecords.toLocaleString()} note="All shipment records classified" />
+          <StatCard label="Top Importer" value={topImporters[0] ? topImporters[0].company : '\u2014'} note="Highest total volume" />
+          <StatCard label="Top Exporter" value={topExporters[0] ? topExporters[0].company : '\u2014'} note="Highest total volume" />
+        </div>
+
+        {/* -- Tabs -- */}
+        <div className="tabs">
+          {[
+            { k: 'overview', t: 'Overview' },
+            { k: 'metals', t: 'By Metal' },
+            { k: 'importers', t: 'Top Importers' },
+            { k: 'exporters', t: 'Top Exporters' },
+            { k: 'products', t: 'Products' },
+          ].map(tab => (
+            <button key={tab.k} className={active === tab.k ? 'tab active' : 'tab'} onClick={() => setActive(tab.k)}>{tab.t}</button>
+          ))}
+        </div>
+
+        {/* -- OVERVIEW -- */}
+        {active === 'overview' && (
+          <div>
+            <div className="grid cols-2">
+              <MetalBreakdown metals={metals} onSelect={goMetal} />
+              <QuickGlance metals={metals} />
+            </div>
+            <div className="grid cols-2" style={{ marginTop: 18 }}>
+              <DataTable
+                title="TOP IMPORTERS (ALL METALS)"
+                rows={topImporters}
+                countryLabel="Destination"
+                onDownload={() => downloadCSV('top_importers.csv', ['company','country','records','total_kg','metals'], topImporters)}
+              />
+              <DataTable
+                title="TOP EXPORTERS (ALL METALS)"
+                rows={topExporters}
+                countryLabel="Origin"
+                onDownload={() => downloadCSV('top_exporters.csv', ['company','country','records','total_kg','metals'], topExporters)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* -- BY METAL -- */}
+        {active === 'metals' && (
+          <div>
+            <div style={{ marginBottom: 18 }}>
+              {metals.map(m => (
+                <button key={m} className={activeMetal === m ? 'metal-chip sel' : 'metal-chip'} onClick={() => setActiveMetal(m)}>
+                  {m.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <div className="grid cols-4" style={{ marginBottom: 18 }}>
+              {metals.map(m => <MetalCard key={m} metal={m} selected={m === activeMetal} onClick={() => setActiveMetal(m)} />)}
+            </div>
+            <div className="grid cols-2">
+              <DataTable
+                title={'IMPORTERS \u2014 ' + activeMetal.toUpperCase()}
+                rows={metalImporters}
+                countryLabel="Destination"
+                onDownload={() => downloadCSV(activeMetal + '_importers.csv', ['company','country','shipment_count','total_kg'], metalImporters)}
+              />
+              <DataTable
+                title={'EXPORTERS \u2014 ' + activeMetal.toUpperCase()}
+                rows={metalExporters}
+                countryLabel="Origin"
+                onDownload={() => downloadCSV(activeMetal + '_exporters.csv', ['company','country','shipment_count','total_kg'], metalExporters)}
+              />
+            </div>
+            <div style={{ marginTop: 18 }}>
+              <ProductTable
+                title={'PRODUCTS \u2014 ' + activeMetal.toUpperCase()}
+                rows={metalProducts}
+                onDownload={() => downloadCSV(activeMetal + '_products.csv', ['hs_code','description','total_kg'], metalProducts)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* -- IMPORTERS -- */}
+        {active === 'importers' && (
+          <DataTable
+            title="TOP IMPORTERS (ALL METALS)"
+            rows={topImporters}
+            countryLabel="Destination"
+            onDownload={() => downloadCSV('top_importers.csv', ['company','country','records','total_kg','metals'], topImporters)}
+          />
+        )}
+
+        {/* -- EXPORTERS -- */}
+        {active === 'exporters' && (
+          <DataTable
+            title="TOP EXPORTERS (ALL METALS)"
+            rows={topExporters}
+            countryLabel="Origin"
+            onDownload={() => downloadCSV('top_exporters.csv', ['company','country','records','total_kg','metals'], topExporters)}
+          />
+        )}
+
+        {/* -- PRODUCTS -- */}
+        {active === 'products' && (
+          <div>
+            <div style={{ marginBottom: 18 }}>
+              {metals.map(m => (
+                <button key={m} className={activeMetal === m ? 'metal-chip sel' : 'metal-chip'} onClick={() => setActiveMetal(m)}>
+                  {m.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <ProductTable
+              title={'PRODUCTS \u2014 ' + activeMetal.toUpperCase()}
+              rows={metalProducts}
+              onDownload={() => downloadCSV(activeMetal + '_products.csv', ['hs_code','description','total_kg'], metalProducts)}
+            />
+          </div>
+        )}
+      </div>
+
+      <footer>
+        Materials Intelligence Dashboard
+        {META.generated ? ' \u00b7 Generated ' + META.generated : ''}
+        {META.fromDate ? ' \u00b7 Data: ' + fmtDate(META.fromDate) + ' \u2013 ' + fmtDate(META.toDate) : '' }
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
